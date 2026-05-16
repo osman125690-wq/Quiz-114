@@ -1,0 +1,491 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
+    <title>بنك الأسئلة التفاعلي المتطور - Quality & Patient Safety</title>
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        :root {
+            --bg-gradient-start: #0a1a2e;
+            --bg-gradient-end: #0d2b3e;
+            --card-bg: #0b1e2c;
+            --border-color: #2b5c7c;
+            --text-color: #eef4ff;
+        }
+        body {
+            background: linear-gradient(135deg, var(--bg-gradient-start) 0%, var(--bg-gradient-end) 100%);
+            font-family: 'Segoe UI', 'Tajawal', 'Cairo', system-ui, sans-serif;
+            min-height: 100vh;
+            position: relative;
+            color: var(--text-color);
+            transition: background 0.3s;
+        }
+        body.light-mode {
+            --bg-gradient-start: #d4e4f0;
+            --bg-gradient-end: #b8d0e0;
+            --card-bg: #e8f0f8;
+            --border-color: #8ab3cc;
+            --text-color: #1a2a3a;
+        }
+        body::before {
+            content: "designed by osman";
+            position: fixed;
+            bottom: 12px;
+            right: 15px;
+            font-size: 0.75rem;
+            color: rgba(100, 150, 200, 0.35);
+            pointer-events: none;
+            z-index: 999;
+            font-family: monospace;
+            background: rgba(0,0,0,0.2);
+            padding: 4px 10px;
+            border-radius: 20px;
+        }
+        .container { max-width: 1000px; margin: 0 auto; padding: 2rem 1.5rem; position: relative; z-index: 2; }
+        .header-bar { display: flex; justify-content: space-between; align-items: center; margin-bottom: 1.5rem; flex-wrap: wrap; gap: 10px; }
+        .theme-btn { background: rgba(255,255,255,0.15); border: none; border-radius: 2rem; padding: 8px 16px; color: white; cursor: pointer; }
+        .hero-title { font-size: 2rem; font-weight: 700; background: linear-gradient(135deg, #ffffff, #7ab3c8); -webkit-background-clip: text; background-clip: text; color: transparent; }
+        .quote-card { background: rgba(12, 35, 55, 0.75); backdrop-filter: blur(12px); border-radius: 2rem; padding: 1.5rem 2rem; margin: 1rem 0 2rem; text-align: center; border: 1px solid rgba(66, 153, 225, 0.4); }
+        .quote-text { font-size: 1.3rem; font-weight: 500; }
+        .quote-author { margin-top: 8px; font-size: 0.85rem; color: #8bb3cc; }
+        .buttons-panel { display: flex; flex-wrap: wrap; gap: 1.5rem; justify-content: center; margin: 2rem 0; }
+        .main-btn { background: linear-gradient(145deg, #1a4a6e, #0e3752); border: none; padding: 1rem 2rem; font-size: 1.2rem; font-weight: bold; border-radius: 3rem; color: white; cursor: pointer; min-width: 180px; }
+        .main-btn:hover { transform: translateY(-3px); }
+        .quiz-card { background: var(--card-bg); border-radius: 2rem; padding: 1.8rem; border: 1px solid var(--border-color); display: none; }
+        .quiz-card.active { display: block; animation: fadeIn 0.3s; }
+        @keyframes fadeIn { from { opacity: 0; } to { opacity: 1; } }
+        .progress-bar { width: 100%; height: 10px; background: #2c5282; border-radius: 10px; margin-bottom: 1rem; overflow: hidden; }
+        .progress-fill { width: 0%; height: 100%; background: #3b82f6; transition: width 0.3s; }
+        .question-text { font-size: 1.4rem; font-weight: 600; margin-bottom: 1.5rem; border-bottom: 2px solid #2c6285; padding-bottom: 0.5rem; }
+        .options-list { display: flex; flex-direction: column; gap: 0.8rem; margin-bottom: 1.5rem; }
+        .option-item { background: #0e2638; border-radius: 1.5rem; padding: 0.8rem 1.2rem; border: 1px solid #2d6385; cursor: pointer; transition: 0.2s; }
+        .option-item:hover { background: #1d4b66; transform: translateX(5px); }
+        .complete-input { width: 100%; padding: 1rem; border-radius: 1.5rem; background: #0e2638; border: 1px solid #2d6385; color: white; font-size: 1rem; margin: 1rem 0; }
+        .feedback { background: #021a28; border-radius: 1.5rem; padding: 1rem; margin: 1rem 0; border-right: 5px solid #3b82f6; }
+        .correct-feedback { border-right-color: #10b981; background: #06212e; }
+        .wrong-feedback { border-right-color: #ef4444; background: #1f1a2e; }
+        .score-board { background: #071e2c; padding: 0.5rem 1rem; border-radius: 2rem; display: inline-block; margin-bottom: 1rem; }
+        .nav-buttons { display: flex; gap: 1rem; margin: 1rem 0; }
+        .nav-btn { background: #1e5a7a; border: none; padding: 0.7rem 1.2rem; border-radius: 2rem; color: white; cursor: pointer; flex: 1; }
+        .next-btn, .back-home-btn { background: #1e5a7a; border: none; padding: 0.8rem; border-radius: 2rem; color: white; cursor: pointer; width: 100%; margin-top: 0.5rem; }
+        .back-home-btn { background: #3a6b47; }
+        .counter { display: flex; justify-content: space-between; margin-top: 1rem; font-size: 0.85rem; }
+        @media (max-width: 650px) { .question-text { font-size: 1.1rem; } .main-btn { padding: 0.7rem 1rem; font-size: 1rem; min-width: 130px; } }
+    </style>
+</head>
+<body>
+<div class="container">
+    <div class="header-bar">
+        <div class="hero-title">📚 بنك الأسئلة التفاعلي</div>
+        <button class="theme-btn" id="themeToggle">🌙 الوضع الليلي</button>
+    </div>
+    <div id="mainMenu">
+        <div class="quote-card" id="quoteBox">
+            <div class="quote-text" id="quoteText">"أنت أقوى مما تعتقد"</div>
+            <div class="quote-author" id="quoteAuthor">— إيمان داخلي</div>
+        </div>
+        <div class="buttons-panel">
+            <button class="main-btn" data-type="mcq">📖 اختر الإجابة</button>
+            <button class="main-btn" data-type="tf">✅ صح / خطأ</button>
+            <button class="main-btn" data-type="complete">✍️ أكمل الفراغ</button>
+        </div>
+    </div>
+    <div id="quizArea" class="quiz-card"></div>
+</div>
+<script>
+// =============== البيانات الكاملة 50 سؤال لكل نوع ===============
+const mcqQuestions = [
+    { text: "According to WHO, health is:", options: ["A) Absence of disease", "B) Physical fitness only", "C) Complete physical, mental & social well-being", "D) Mental well-being only"], correct: "C) Complete physical, mental & social well-being", explanation: "الصحة حسب منظمة الصحة العالمية هي رفاه كامل جسدي وعقلي واجتماعي." },
+    { text: "A hospital is:", options: ["A) Only inpatient facility", "B) Social and medical organization", "C) Research lab only", "D) Pharmacy"], correct: "B) Social and medical organization", explanation: "المستشفى منظمة اجتماعية وطبية." },
+    { text: "Hospital also serves as a center for:", options: ["A) Sports", "B) Research and training", "C) Tourism", "D) Trade"], correct: "B) Research and training", explanation: "المستشفى مركز للبحث والتدريب." },
+    { text: "Management is:", options: ["A) Ignoring staff", "B) Art of getting things done through people", "C) Controlling patients", "D) Hiring only"], correct: "B) Art of getting things done through people", explanation: "الإدارة هي فن إنجاز الأعمال عبر الناس." },
+    { text: "Main management functions include:", options: ["A) Planning & organizing", "B) Sleeping", "C) Ignoring", "D) Complaining"], correct: "A) Planning & organizing", explanation: "التخطيط والتنظيم من الوظائف الرئيسية للإدارة." },
+    { text: "Hospital administrator role toward patients includes:", options: ["A) Financial auditing", "B) Patient satisfaction", "C) Building roads", "D) Media advertising"], correct: "B) Patient satisfaction", explanation: "رضا المريض من مسؤوليات المدير." },
+    { text: "Integration with primary healthcare is role toward:", options: ["A) Patients", "B) Community", "C) Finance", "D) Staff"], correct: "B) Community", explanation: "التكامل مع الرعاية الأولية دور تجاه المجتمع." },
+    { text: "Cardiology belongs to:", options: ["A) Surgery division", "B) Medicine division", "C) Nursing", "D) Support service"], correct: "B) Medicine division", explanation: "أمراض القلب تتبع قسم الطب." },
+    { text: "Radiology is:", options: ["A) Clinical service", "B) Associated medical service", "C) Cleaning service", "D) Financial service"], correct: "B) Associated medical service", explanation: "الأشعة خدمة طبية مساندة." },
+    { text: "Nursing department is:", options: ["A) Supportive paramedical service", "B) External service", "C) Marketing", "D) Legal service"], correct: "A) Supportive paramedical service", explanation: "قسم التمريض خدمة شبه طبية داعمة." },
+    { text: "Integrated health systems focus on:", options: ["A) Only doctors", "B) Comprehensive services", "C) Only finance", "D) Politics"], correct: "B) Comprehensive services", explanation: "الأنظمة المتكاملة تركز على الخدمات الشاملة." },
+    { text: "Patient-centered care means:", options: ["A) Provider needs first", "B) Patient needs first", "C) Hospital profit first", "D) Insurance first"], correct: "B) Patient needs first", explanation: "احتياجات المريض أولاً." },
+    { text: "Quality care must be:", options: ["A) Unsafe", "B) Delayed", "C) Safe & effective", "D) Expensive"], correct: "C) Safe & effective", explanation: "آمنة وفعالة." },
+    { text: "Patient safety means:", options: ["A) Preventing harm", "B) Ignoring errors", "C) Blaming staff", "D) Avoiding patients"], correct: "A) Preventing harm", explanation: "منع الضرر عن المريض." },
+    { text: "An error is:", options: ["A) Success", "B) Failure of planned action", "C) Cure", "D) Treatment"], correct: "B) Failure of planned action", explanation: "فشل الإجراء المخطط." },
+    { text: "Near-miss means:", options: ["A) Harm occurred", "B) Error reached patient", "C) Error did not reach patient", "D) Death"], correct: "C) Error did not reach patient", explanation: "الخطأ لم يصل للمريض." },
+    { text: "Medication errors are:", options: ["A) Rare", "B) Common medical mistakes", "C) Impossible", "D) Legal actions"], correct: "B) Common medical mistakes", explanation: "أخطاء شائعة." },
+    { text: "Major cause of error:", options: ["A) Good communication", "B) Poor communication", "C) Training", "D) Education"], correct: "B) Poor communication", explanation: "ضعف التواصل." },
+    { text: "Closed loop communication means:", options: ["A) Ignoring order", "B) Repeating order back", "C) Writing silently", "D) No feedback"], correct: "B) Repeating order back", explanation: "تكرار الأمر للتأكيد." },
+    { text: "Two patient identifiers include:", options: ["A) Bed number", "B) Room color", "C) Name & DOB", "D) Height"], correct: "C) Name & DOB", explanation: "الاسم وتاريخ الميلاد." },
+    { text: "National Patient Safety Goals aim to:", options: ["A) Increase errors", "B) Improve safety", "C) Raise cost", "D) Reduce staff"], correct: "B) Improve safety", explanation: "تحسين السلامة." },
+    { text: "Safe staffing:", options: ["A) Increases errors", "B) Saves lives", "C) Increases burnout", "D) Reduces quality"], correct: "B) Saves lives", explanation: "ينقذ الأرواح." },
+    { text: "Burnout means:", options: ["A) Engagement", "B) Physical & emotional exhaustion", "C) Happiness", "D) Promotion"], correct: "B) Physical & emotional exhaustion", explanation: "إرهاق جسدي وعاطفي." },
+    { text: "Long shifts cause:", options: ["A) Energy", "B) Fatigue", "C) Promotion", "D) Bonus"], correct: "B) Fatigue", explanation: "الإرهاق." },
+    { text: "Safety system principle:", options: ["A) Ignore leadership", "B) Provide leadership", "C) Hide errors", "D) Punish reporting"], correct: "B) Provide leadership", explanation: "توفير القيادة." }
+];
+
+const tfQuestions = [
+    { text: "Hospital provides preventive and promotive care.", correct: true, explanation: "المستشفى تقدم رعاية وقائية وتعزيزية." },
+    { text: "Management only applies to large hospitals.", correct: false, explanation: "الإدارة تطبق في جميع المستشفيات." },
+    { text: "Patient satisfaction is administrator role.", correct: true, explanation: "رضا المريض من مهام المدير." },
+    { text: "Radiology is associated medical service.", correct: true, explanation: "الأشعة خدمة طبية مساندة." },
+    { text: "Patient-centered care ignores family.", correct: false, explanation: "لا تتجاهل الأسرة بل تشركها." },
+    { text: "Quality must be safe and effective.", correct: true, explanation: "الجودة يجب أن تكون آمنة وفعالة." },
+    { text: "Errors always cause harm.", correct: false, explanation: "بعض الأخطاء لا تصل للمريض." },
+    { text: "Near miss causes death.", correct: false, explanation: "الخطأ القريب لا يسبب ضرراً." },
+    { text: "Poor communication causes errors.", correct: true, explanation: "ضعف التواصل يسبب أخطاء." },
+    { text: "Recapping needles is allowed.", correct: false, explanation: "إعادة تغطية الإبر ممنوع." },
+    { text: "Health is defined by WHO as only the absence of disease.", correct: false, explanation: "الصحة ليست مجرد غياب المرض." },
+    { text: "A hospital provides promotive and preventive care.", correct: true, explanation: "المستشفى تقدم رعاية وقائية وتعزيزية." },
+    { text: "Hospitals are centers for training and research.", correct: true, explanation: "المستشفيات مراكز تدريب وبحث." },
+    { text: "Management includes planning, organizing, and controlling.", correct: true, explanation: "الإدارة تشمل التخطيط والتنظيم والرقابة." },
+    { text: "Hospital management applies only to private hospitals.", correct: false, explanation: "تطبق في جميع المستشفيات." },
+    { text: "Patient satisfaction is part of the administrator's role.", correct: true, explanation: "نعم ضمن مسؤوليات المدير." },
+    { text: "Financial management is not part of hospital administration.", correct: false, explanation: "الإدارة المالية جزء مهم." },
+    { text: "Community participation is part of hospital responsibility.", correct: true, explanation: "مسؤولية مجتمعية." },
+    { text: "Radiology is an associated medical service.", correct: true, explanation: "خدمة مساندة." },
+    { text: "Nursing department is a supportive paramedical service.", correct: true, explanation: "خدمة شبه طبية داعمة." },
+    { text: "Patient-centered care focuses on provider needs first.", correct: false, explanation: "تركز على احتياجات المريض أولاً." },
+    { text: "Quality care must be safe and effective.", correct: true, explanation: "آمنة وفعالة." },
+    { text: "Patient safety means prevention of harm.", correct: true, explanation: "منع الضرر." },
+    { text: "All adverse events are medical errors.", correct: false, explanation: "ليست كلها أخطاء طبية." },
+    { text: "A near-miss event does not reach the patient.", correct: true, explanation: "لا يصل للمريض." },
+    { text: "Poor communication is a major cause of healthcare errors.", correct: true, explanation: "سبب رئيسي للأخطاء." },
+    { text: "Increasing nurse fatigue decreases medical errors.", correct: false, explanation: "التعب يزيد الأخطاء." },
+    { text: "Closed-loop communication means repeating the order back.", correct: true, explanation: "تكرار الأمر." },
+    { text: "Recapping used needles is recommended practice.", correct: false, explanation: "غير موصى به أبداً." },
+    { text: "Sharps containers must be puncture-resistant.", correct: true, explanation: "يجب أن تكون مقاومة للثقب." },
+    { text: "PPE includes gloves, gowns, and eye protection.", correct: true, explanation: "معدات الوقاية الشخصية." },
+    { text: "Bloodborne pathogens can be transmitted by needle-stick injuries.", correct: true, explanation: "نعم عبر الإبر الملوثة." },
+    { text: "HBV vaccine is offered to healthcare workers at risk.", correct: true, explanation: "للعاملين المعرضين للخطر." },
+    { text: "Burnout is characterized by disengagement.", correct: true, explanation: "الانفصال أحد خصائص الاحتراق." },
+    { text: "Long shifts can contribute to nursing burnout.", correct: true, explanation: "المناوبات الطويلة تسبب الإرهاق." },
+    { text: "Safe staffing has no effect on patient deaths.", correct: false, explanation: "التوظيف الآمن يقلل الوفيات." },
+    { text: "Medication errors can occur at prescribing stage.", correct: true, explanation: "تحدث أثناء وصف الدواء." },
+    { text: "Omission error means giving double dose.", correct: false, explanation: "يعني عدم إعطاء الجرعة." },
+    { text: "SBAR improves communication among healthcare staff.", correct: true, explanation: "يحسن التواصل." },
+    { text: "High-alert medications require double-checking.", correct: true, explanation: "تتطلب مراجعة مزدوجة." },
+    { text: "Standard precautions apply only to infected patients.", correct: false, explanation: "تطبق على جميع المرضى." },
+    { text: "Hand hygiene is part of standard precautions.", correct: true, explanation: "نظافة اليدين جزء منها." },
+    { text: "Latex allergy is a potential occupational hazard.", correct: true, explanation: "خطر مهني محتمل." },
+    { text: "Slip and fall hazards are common in hospitals.", correct: true, explanation: "شائعة في المستشفيات." },
+    { text: "Learning environment encourages reporting errors.", correct: true, explanation: "تشجع على الإبلاغ." },
+    { text: "Leadership has no role in patient safety systems.", correct: false, explanation: "القيادة أساسية." },
+    { text: "Effective team functioning improves patient safety.", correct: true, explanation: "يحسن السلامة." },
+    { text: "Medication documentation is optional.", correct: false, explanation: "إلزامية." },
+    { text: "Patient identification helps prevent medical errors.", correct: true, explanation: "يمنع الأخطاء." },
+    { text: "Quality care should be equitable and not vary by gender or status.", correct: true, explanation: "يجب أن تكون عادلة." }
+];
+
+const completeQuestions = [
+    { text: "WHO defines health as complete physical, ______ and social well-being.", correct: "mental", explanation: "الصحة تشمل الرفاه العقلي." },
+    { text: "Management is the art of getting things done through ______.", correct: "people", explanation: "الإدارة تتم عبر الناس." },
+    { text: "Patient-centered care improves patient ______.", correct: "satisfaction", explanation: "تحسن رضا المريض." },
+    { text: "An error is failure of a planned ______.", correct: "action", explanation: "فشل الإجراء المخطط." },
+    { text: "A near miss is an event that did not reach the ______.", correct: "patient", explanation: "لم يصل للمريض." },
+    { text: "Safe staffing helps reduce patient ______.", correct: "deaths", explanation: "يقلل الوفيات." },
+    { text: "Burnout is physical, mental and emotional ______.", correct: "exhaustion", explanation: "إرهاق." },
+    { text: "Bloodborne pathogens spread through contact with ______.", correct: "blood", explanation: "الدم." },
+    { text: "Used needles must be disposed in ______ containers.", correct: "sharps", explanation: "حاويات الأدوات الحادة." },
+    { text: "HBV vaccine protects against Hepatitis ______.", correct: "B", explanation: "التهاب الكبد B." },
+    { text: "A hospital is an integral part of a social and ______ organization.", correct: "medical", explanation: "منظمة طبية واجتماعية." },
+    { text: "Hospital management includes planning, organizing, staffing, directing and ______.", correct: "controlling", explanation: "الرقابة." },
+    { text: "The aim of administrators is to maximize the ______.", correct: "output", explanation: "الناتج." },
+    { text: "Patient satisfaction is part of the administrator's role toward ______.", correct: "patients", explanation: "المرضى." },
+    { text: "Financial management is part of hospital ______.", correct: "organization", explanation: "تنظيم المستشفى." },
+    { text: "Cardiology belongs to the ______ division.", correct: "Medicine", explanation: "قسم الطب." },
+    { text: "Radiology is an example of ______ medical services.", correct: "associated", explanation: "خدمات مساندة." },
+    { text: "Nursing department is considered a ______ paramedical service.", correct: "supportive", explanation: "داعمة." },
+    { text: "Integrated health systems provide services across the ______ of care.", correct: "continuum", explanation: "استمرارية الرعاية." },
+    { text: "Patient-centered care focuses on patients' values and ______.", correct: "preferences", explanation: "تفضيلات." },
+    { text: "Quality care must be safe, effective, timely, efficient, equitable and ______ centered.", correct: "people", explanation: "متمحورة حول الناس." },
+    { text: "Patient safety means prevention of ______ to patients.", correct: "harm", explanation: "الضرر." },
+    { text: "Poor ______ between healthcare providers can cause errors.", correct: "communication", explanation: "التواصل." },
+    { text: "Closed-loop communication involves repeating the ______ back.", correct: "order", explanation: "الأمر." },
+    { text: "Two patient identifiers include name and date of ______.", correct: "birth", explanation: "الميلاد." },
+    { text: "Long shifts increase nurse ______.", correct: "fatigue", explanation: "الإرهاق." },
+    { text: "The most common bloodborne risks include Hepatitis B, Hepatitis C and ______.", correct: "HIV", explanation: "فيروس نقص المناعة." },
+    { text: "Sharps containers must be puncture-______.", correct: "resistant", explanation: "مقاومة للثقب." },
+    { text: "Personal Protective Equipment includes gloves, gowns and ______ protection.", correct: "eye", explanation: "حماية العين." },
+    { text: "Standard precautions require treating all blood and body fluids as ______.", correct: "infectious", explanation: "معدية." },
+    { text: "HBV vaccine protects healthcare workers from ______ B infection.", correct: "Hepatitis", explanation: "التهاب الكبد." },
+    { text: "SBAR stands for Situation, Background, Assessment and ______.", correct: "Recommendation", explanation: "التوصية." },
+    { text: "Omission error means failure to give a scheduled ______.", correct: "dose", explanation: "جرعة." },
+    { text: "High-alert medications should be ______ checked.", correct: "double", explanation: "مراجعة مزدوجة." },
+    { text: "Medication documentation must include drug, dose, route and ______.", correct: "time", explanation: "الوقت." },
+    { text: "Leadership is essential in designing safe ______ systems.", correct: "healthcare", explanation: "الرعاية الصحية." },
+    { text: "A learning environment encourages reporting of ______.", correct: "errors", explanation: "الأخطاء." },
+    { text: "Slip and fall hazards can be reduced by keeping floors clean and ______.", correct: "dry", explanation: "جافة." },
+    { text: "Latex allergies occur due to frequent exposure to ______ gloves.", correct: "latex", explanation: "اللاتكس." },
+    { text: "Stress in hospital settings can affect job ______.", correct: "performance", explanation: "الأداء." },
+    { text: "Surveillance helps monitor disease ______.", correct: "patterns", explanation: "الأنماط." },
+    { text: "Performance measurement helps improve ______ of care.", correct: "quality", explanation: "الجودة." },
+    { text: "Patient education improves patient ______ and safety.", correct: "satisfaction", explanation: "الرضا." },
+    { text: "Effective communication reduces medical ______.", correct: "errors", explanation: "الأخطاء." },
+    { text: "Just culture focuses on learning from ______.", correct: "errors", explanation: "الأخطاء." }
+];    // =============== الاقتباسات التحفيزية الـ 25 ===============
+    const quotesList = [
+        { text: "أنت أقوى مما تعتقد، وأكثر قدرة مما تتخيل، وستتجاوز كل صعوبة.", author: "إيمان داخلي" },
+        { text: "النجاح ليس محطة أخيرة، بل رحلة مستمرة من التعلم والتطور.", author: "حكمة" },
+        { text: "لا تقارن نفسك بأحد، فكل زهرة تتفتح في وقتها المناسب.", author: "تشجيع ذاتي" },
+        { text: "الفشل ليس نهاية الطريق، بل درس يجعلك تنطلق بقوة أكبر.", author: "إصرار" },
+        { text: "اليوم هو فرصة جديدة لتبدأ من حيث انتهيت، وتمضي قدماً بثبات.", author: "بداية جديدة" },
+        { text: "العقبة الوحيدة بينك وبين حلمك هي الخوف من المحاولة.", author: "تحدي" },
+        { text: "أنت لست هنا عبثاً، كل سؤال تجاوبه يقربك من هدفك.", author: "Oss_l" },
+        { text: "الاجتهاد اليوم هو راحة البال غداً.", author: "قاعدة ذهبية" },
+        { text: "الطموح لا يعترف بالمستحيل، والإرادة تصنع المعجزات.", author: "همة عالية" },
+        { text: "كل خطوة صغيرة إلى الأمام هي انتصار في حد ذاتها.", author: "تقدم مستمر" },
+        { text: "لا تنتظر الظروف المثالية، اصنعها بنفسك.", author: "مبادرة" },
+        { text: "النجاح يحب من يجتهد، والحظ يفضل من لا يستسلم.", author: "قانون الكفاح" },
+        { text: "أنت قادر على أكثر مما تظن، فقط امنح نفسك فرصة.", author: "ثقة بالنفس" },
+        { text: "لا تيأس، فبعد كل عسر يأتي يسر، وبعد كل تعب يأتي تعافي.", author: "تفاؤل" },
+        { text: "العلم نور، والمثابرة مفتاح، وأنت تملكهما معاً.", author: "شغف المعرفة" },
+        { text: "كلما شعرت بالتعب، تذكر أن قمة الجبل قريبة.", author: "حافز" },
+        { text: "لا تقل مستحيل، بل قل: سأحاول مرة أخرى.", author: "إرادة" },
+        { text: "النجاح لا يأتي بالصدفة، بل بالإصرار والتخطيط.", author: "تنظيم" },
+        { text: "أنت تصنع مستقبلك اليوم، بكل سؤال تجيب عليه.", author: "مسؤولية" },
+        { text: "ثق بنفسك، فالعلم في يديك والإرادة في قلبك.", author: "تمكين ذاتي" },
+        { text: "الصعوبات هي التي تصنع الأبطال، والمثابرة هي التي تكتب النهايات السعيدة.", author: "قوة التحمل" },
+        { text: "لا تبحث عن من يشجعك، كن أنت مصدر إلهام نفسك.", author: "استقلالية" },
+        { text: "كل يوم هو صفحة جديدة، اكتب فيها أجمل إنجازاتك.", author: "فرصة متجددة" },
+        { text: "الاستمرارية سر النجاح، ولو كانت الخطوات صغيرة.", author: "ثبات" },
+        { text: "أنت لست وحدك، كل مجتهد له نصيب، ونصيبك قادم.", author: "أمل" }
+    ];
+
+    // =============== دوال الموقع الرئيسية ===============
+    let currentQuestions = [];
+    let currentIndex = 0;
+    let currentType = "";
+    let userAnswers = [];
+    let quizActive = false;
+
+    const mainMenuDiv = document.getElementById("mainMenu");
+    const quizAreaDiv = document.getElementById("quizArea");
+
+    function shuffleArray(arr) {
+        for (let i = arr.length - 1; i > 0; i--) {
+            const j = Math.floor(Math.random() * (i + 1));
+            [arr[i], arr[j]] = [arr[j], arr[i]];
+        }
+        return arr;
+    }
+
+    function updateQuote() {
+        let q = quotesList[Math.floor(Math.random() * quotesList.length)];
+        document.getElementById("quoteText").innerHTML = q.text;
+        document.getElementById("quoteAuthor").innerHTML = `— ${q.author}`;
+    }
+    updateQuote();
+    setInterval(updateQuote, 20000);
+
+    function saveProgress() {
+        if (!quizActive) return;
+        let progress = { type: currentType, index: currentIndex, answers: userAnswers, questions: currentQuestions };
+        localStorage.setItem("quizProgress", JSON.stringify(progress));
+    }
+
+    function loadProgress() {
+        let saved = localStorage.getItem("quizProgress");
+        if (saved) {
+            let p = JSON.parse(saved);
+            if (confirm("هل تريد استكمال آخر اختبار لك؟")) {
+                currentType = p.type;
+                currentIndex = p.index;
+                userAnswers = p.answers;
+                currentQuestions = p.questions;
+                quizActive = true;
+                mainMenuDiv.style.display = "none";
+                renderQuizInterface();
+                return true;
+            } else localStorage.removeItem("quizProgress");
+        }
+        return false;
+    }
+
+    function startQuiz(type) {
+        currentType = type;
+        if (type === "mcq") currentQuestions = shuffleArray([...mcqQuestions]);
+        else if (type === "tf") currentQuestions = shuffleArray([...tfQuestions]);
+        else currentQuestions = shuffleArray([...completeQuestions]);
+        currentIndex = 0;
+        userAnswers = [];
+        quizActive = true;
+        mainMenuDiv.style.display = "none";
+        renderQuizInterface();
+        saveProgress();
+    }
+
+    function renderQuizInterface() {
+        if (!currentQuestions.length) return;
+        let q = currentQuestions[currentIndex];
+        let progressPercent = ((currentIndex) / currentQuestions.length) * 100;
+        let html = `
+            <div class="progress-bar"><div class="progress-fill" style="width: ${progressPercent}%;"></div></div>
+            <div class="score-board">⭐ درجاتك: ${userAnswers.filter(a => a && a.isCorrect).length} / ${currentQuestions.length}</div>
+            <div class="question-text">${q.text}</div>
+        `;
+        if (currentType === "mcq") {
+            html += `<div class="options-list" id="optionsList"></div>`;
+        } else if (currentType === "tf") {
+            html += `<div class="options-list" id="optionsList"></div>`;
+        } else {
+            html += `<input type="text" id="completeInput" class="complete-input" placeholder="أكتب إجابتك هنا ..." />`;
+            html += `<button id="checkCompleteBtn" class="next-btn" style="background:#3a6b47;">🔍 تأكد من الإجابة</button>`;
+        }
+        html += `<div id="feedbackArea"></div>`;
+        html += `<div class="nav-buttons"><button class="nav-btn" id="prevBtn">◀ السابق</button><button class="nav-btn" id="nextBtn">التالي ▶</button></div>`;
+        html += `<button class="back-home-btn" id="homeBtn">🏠 القائمة الرئيسية</button>`;
+        html += `<div class="counter"><span>السؤال ${currentIndex+1} من ${currentQuestions.length}</span><span>✅ صحيح: ${userAnswers.filter(a => a && a.isCorrect).length}</span></div>`;
+        quizAreaDiv.innerHTML = html;
+        quizAreaDiv.classList.add("active");
+
+        if (currentType === "mcq" || currentType === "tf") {
+            let opts = (currentType === "mcq") ? q.options : ["✅ صح (True)", "❌ خطأ (False)"];
+            let container = document.getElementById("optionsList");
+            opts.forEach(opt => {
+                let btn = document.createElement("div");
+                btn.className = "option-item";
+                btn.innerText = opt;
+                btn.onclick = () => handleAnswer(opt);
+                container.appendChild(btn);
+            });
+        } else {
+            document.getElementById("checkCompleteBtn").onclick = () => handleCompleteAnswer();
+        }
+
+        if (userAnswers[currentIndex]) {
+            let ans = userAnswers[currentIndex];
+            let feedbackDiv = document.createElement("div");
+            feedbackDiv.className = `feedback ${ans.isCorrect ? "correct-feedback" : "wrong-feedback"}`;
+            feedbackDiv.innerHTML = ans.isCorrect ? `✅ صحيح! ${ans.explanation}` : `❌ خطأ. الإجابة الصحيحة: ${ans.correctAnswer}<br>📘 ${ans.explanation}`;
+            document.getElementById("feedbackArea").appendChild(feedbackDiv);
+            if (currentType !== "complete") {
+                let allOpts = document.querySelectorAll(".option-item");
+                allOpts.forEach(opt => {
+                    if (opt.innerText.includes(ans.correctAnswer)) opt.style.border = "2px solid #10b981";
+                    if (opt.innerText === ans.selectedAnswer && !ans.isCorrect) opt.style.border = "2px solid #ef4444";
+                });
+            }
+        }
+
+        document.getElementById("nextBtn").onclick = () => {
+            if (currentIndex + 1 < currentQuestions.length) {
+                currentIndex++;
+                renderQuizInterface();
+                saveProgress();
+            } else {
+                finishQuiz();
+            }
+        };
+        document.getElementById("prevBtn").onclick = () => {
+            if (currentIndex > 0) {
+                currentIndex--;
+                renderQuizInterface();
+                saveProgress();
+            }
+        };
+        document.getElementById("homeBtn").onclick = () => {
+            localStorage.removeItem("quizProgress");
+            quizActive = false;
+            mainMenuDiv.style.display = "block";
+            quizAreaDiv.classList.remove("active");
+        };
+    }
+
+    function handleAnswer(selected) {
+        if (userAnswers[currentIndex]) return;
+        let q = currentQuestions[currentIndex];
+        let correctAns = q.correct;
+        let isCorrect = false;
+        if (currentType === "mcq") {
+            isCorrect = (selected === correctAns);
+        } else {
+            let userBool = selected.includes("صح");
+            isCorrect = (userBool === q.correct);
+            correctAns = q.correct ? "صح (True)" : "خطأ (False)";
+        }
+        let explanation = q.explanation;
+        userAnswers[currentIndex] = { isCorrect, selectedAnswer: selected, correctAnswer: correctAns, explanation };
+        let feedbackDiv = document.createElement("div");
+        feedbackDiv.className = `feedback ${isCorrect ? "correct-feedback" : "wrong-feedback"}`;
+        feedbackDiv.innerHTML = isCorrect ? `✅ صحيح! ${explanation}` : `❌ خطأ. الإجابة الصحيحة: ${correctAns}<br>📘 ${explanation}`;
+        document.getElementById("feedbackArea").innerHTML = "";
+        document.getElementById("feedbackArea").appendChild(feedbackDiv);
+        let allOpts = document.querySelectorAll(".option-item");
+        allOpts.forEach(opt => {
+            if (opt.innerText.includes(correctAns)) opt.style.border = "2px solid #10b981";
+            if (opt.innerText === selected && !isCorrect) opt.style.border = "2px solid #ef4444";
+        });
+        saveProgress();
+    }
+
+    function handleCompleteAnswer() {
+        if (userAnswers[currentIndex]) return;
+        let input = document.getElementById("completeInput").value.trim().toLowerCase();
+        let q = currentQuestions[currentIndex];
+        let isCorrect = (input === q.correct.toLowerCase());
+        userAnswers[currentIndex] = { isCorrect, selectedAnswer: input, correctAnswer: q.correct, explanation: q.explanation };
+        let feedbackDiv = document.createElement("div");
+        feedbackDiv.className = `feedback ${isCorrect ? "correct-feedback" : "wrong-feedback"}`;
+        feedbackDiv.innerHTML = isCorrect ? `✅ ممتاز! ${q.explanation}` : `❌ الإجابة الصحيحة: ${q.correct}<br>📘 ${q.explanation}`;
+        document.getElementById("feedbackArea").innerHTML = "";
+        document.getElementById("feedbackArea").appendChild(feedbackDiv);
+        saveProgress();
+    }
+
+    function finishQuiz() {
+        let correctCount = userAnswers.filter(a => a && a.isCorrect).length;
+        let percent = (correctCount / currentQuestions.length) * 100;
+        let evaluation = "";
+        if (percent >= 90) evaluation = "🏆 ممتاز! أنت مبدع 💪";
+        else if (percent >= 70) evaluation = "👍 جيد جداً، يمكنك تحسين أكثر 🌟";
+        else if (percent >= 50) evaluation = "📚 جيد، تحتاج مراجعة بعض النقاط";
+        else evaluation = "📖 يحتاج إلى مراجعة، لا تيأس واصل التعلم 🔥";
+        
+        let wrongList = "";
+        let wrongCount = 0;
+        userAnswers.forEach((ans, idx) => {
+            if (ans && !ans.isCorrect) {
+                wrongCount++;
+                wrongList += `<li><strong>${currentQuestions[idx].text}</strong><br>إجابتك: ${ans.selectedAnswer}<br>الصواب: ${ans.correctAnswer}<br>📘 ${ans.explanation}</li><br>`;
+            }
+        });
+        let wrongSection = wrongCount ? `<div style="margin-top:2rem; background:#071e2c; padding:1rem; border-radius:1.5rem;"><h3>❌ الأخطاء (${wrongCount}) :</h3><ul>${wrongList}</ul></div>` : "<div style='margin-top:1rem; background:#06212e; padding:1rem; border-radius:1.5rem;'>🎉 لا توجد أخطاء! إتقان رائع 🎉</div>";
+        
+        let html = `
+            <div class="progress-bar"><div class="progress-fill" style="width:100%"></div></div>
+            <h2>🏁 انتهى الاختبار 🏁</h2>
+            <p>إجابات صحيحة: ${correctCount} من ${currentQuestions.length}</p>
+            <p>نسبتك: ${percent.toFixed(1)}%</p>
+            <p style="font-size:1.3rem;">${evaluation}</p>
+            ${wrongSection}
+            <button class="back-home-btn" id="restartHome">🏠 العودة للقائمة الرئيسية</button>
+        `;
+        quizAreaDiv.innerHTML = html;
+        document.getElementById("restartHome").onclick = () => {
+            localStorage.removeItem("quizProgress");
+            quizActive = false;
+            mainMenuDiv.style.display = "block";
+            quizAreaDiv.classList.remove("active");
+        };
+        localStorage.removeItem("quizProgress");
+    }
+
+    document.querySelectorAll(".main-btn").forEach(btn => {
+        btn.addEventListener("click", (e) => {
+            let type = e.target.getAttribute("data-type");
+            startQuiz(type);
+        });
+    });
+
+    const themeBtn = document.getElementById("themeToggle");
+    themeBtn.onclick = () => {
+        document.body.classList.toggle("light-mode");
+        themeBtn.innerText = document.body.classList.contains("light-mode") ? "🌞 الوضع النهاري" : "🌙 الوضع الليلي";
+    };
+
+    if (!loadProgress()) {
+        mainMenuDiv.style.display = "block";
+    }
+</script>
+</body>
+</html>
